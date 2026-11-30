@@ -1,4 +1,4 @@
-
+```mermaid
 # classDiagram
 
 class Color {
@@ -108,3 +108,4 @@ Piece ..> Move
 Piece ..> Board
 Piece --> Color
 Move --> PieceType
+```
