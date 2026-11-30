@@ -1,5 +1,4 @@
 ```mermaid
-# classDiagram
 
 class Color {
     <<enumeration>>
