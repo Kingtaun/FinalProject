@@ -1,3 +1,5 @@
+#ifndef QUEEN_H
+#define QUEEN_H
 #include "Board.h"
 #include "Move.h"
 
@@ -5,8 +7,9 @@
 
 class Queen : public Piece {
     public:
-        using Piece::Piece;
+        Queen(Color color, int x, int y);
 
-        char getSymbol();
-        bool isValidMove(Move move, Board board);
+        char getSymbol() override;
+        bool isValidMove(Move move, Board board) override;
 };
+#endif

@@ -1,3 +1,5 @@
+#ifndef PAWN_H
+#define PAWN_H
 #include "Board.h"
 #include "Move.h"
 
@@ -5,8 +7,10 @@
 
 class Pawn : public Piece {
     public:
-        using Piece::Piece;
+        Pawn(Color color, int x, int y);
 
-        char getSymbol();
-        bool isValidMove(Move move, Board board);
+        char getSymbol() override;
+        bool isValidMove(Move move, Board board) override;
 };
+
+#endif

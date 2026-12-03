@@ -1,3 +1,5 @@
+#ifndef ROOK_H
+#define ROOK_H
 #include "Board.h"
 #include "Move.h"
 
@@ -7,6 +9,7 @@ class Rook : public Piece {
     public:
         Rook(Color color, int x, int y);
 
-        char getSymbol();
+        char getSymbol() override;
         bool isValidMove(Move move, Board board) override;
 };
+#endif

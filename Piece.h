@@ -1,3 +1,5 @@
+#ifndef PIECE_H
+#define PIECE_H
 #include "Types.h"
 
 class Move;
@@ -23,7 +25,8 @@ class Piece {
         void setPosition(int x, int y);
 
         bool getHasMoved();
-        char getSymbol();
 
-        bool virtual isValidMove(Move move, Board board);
+        char virtual getSymbol() = 0;
+        bool virtual isValidMove(Move move, Board board) = 0;
 };
+#endif

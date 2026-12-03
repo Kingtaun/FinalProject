@@ -10,3 +10,7 @@ char Rook::getSymbol() {
     }
 }
 
+bool Rook::isValidMove(Move move, Board board) {
+    return false;
+}
+

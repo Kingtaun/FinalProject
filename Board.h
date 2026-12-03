@@ -1,5 +1,14 @@
+#ifndef BOARD_H
+#define BOARD_H
 #include "Piece.h"
 #include "Move.h"
+#include "Types.h"
+#include "Rook.h"
+#include "Knight.h"
+#include "Bishop.h"
+#include "King.h"
+#include "Queen.h"
+#include "Pawn.h"
 #include <vector>
 
 // Owns the pieces, executes moves, and answers questions about check, checkmate, and stalemate.
@@ -13,8 +22,9 @@ class Board {
         Board();
 
         void setupInitialPosition();
-        void fillBackRow(int row, Color color);
-        void fillPawnRow(int row, Color color);
+        void fillBackRow(Color color);
+        void fillPawnRow(Color color);
+        void printBoard();
 
         bool movePiece(Move move);
         Piece* getPiece(int x, int y);
@@ -24,3 +34,4 @@ class Board {
         bool isCheckmate(Color color);
         bool isStalemate(Color color);
 };
+#endif

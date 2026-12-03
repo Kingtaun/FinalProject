@@ -1,4 +1,5 @@
-
+#ifndef TYPES_H
+#define TYPES_H
 // Enums used by Piece, Move, Board and Game.
 
 enum class Color {
@@ -14,3 +15,5 @@ enum class PieceType {
     QUEEN,
     KING
 };
+
+#endif

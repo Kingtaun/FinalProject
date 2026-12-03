@@ -1,3 +1,5 @@
+#ifndef MOVE_H
+#define MOVE_H
 #include "Types.h"
 #include "Piece.h"
 
@@ -24,3 +26,4 @@ class Move {
         Piece* getCapturePiece();
         void setCapturePiece(Piece* piece);
 };
+#endif

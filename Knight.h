@@ -1,3 +1,5 @@
+#ifndef KNIGHT_H
+#define KNIGHT_H
 #include "Board.h"
 #include "Move.h"
 
@@ -5,8 +7,9 @@
 
 class Knight : public Piece {
     public:
-        using Piece::Piece;
+        Knight(Color color, int x, int y);
 
-        char getSymbol();
-        bool isValidMove(Move move, Board board);
+        char getSymbol() override;
+        bool isValidMove(Move move, Board board) override;
 };
+#endif

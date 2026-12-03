@@ -1,3 +1,5 @@
+#ifndef KING_H
+#define KING_H
 #include "Board.h"
 #include "Move.h"
 
@@ -5,8 +7,9 @@
 
 class King : public Piece {
     public:
-        using Piece::Piece;
+        King(Color color, int x, int y);
 
-        char getSymbol();
-        bool isValidMove(Move move, Board board);
+        char getSymbol() override;
+        bool isValidMove(Move move, Board board) override;
 };
+#endif

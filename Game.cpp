@@ -1,4 +1,4 @@
-#include "game.h"
+#include "Game.h"
 
 Game::Game(){
     board = Board();
@@ -19,5 +19,5 @@ void Game::switchTurn(){
 }
 
 bool Game::isGameOver(){
-
+    return false;
 }
