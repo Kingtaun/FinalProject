@@ -15,7 +15,7 @@
 
 class Board {
     private:
-        Piece** board = new Piece*[8];
+        Piece* board[8][8] = {};
         std::vector<Move> moveHistory;
 
     public:

@@ -20,14 +20,14 @@ void Board::fillBackRow(Color color){
         row = 7;
     }
 
-    board[row][0] = Rook(color, 0, row);
-    board[row][1] = Knight(color, 0, row);
-    board[row][2] = Bishop(color, 0, row);
-    board[row][3] = Queen(color, 0, row);
-    board[row][4] = King(color, 0, row);
-    board[row][5] = Bishop(color, 0, row);
-    board[row][6] = Knight(color, 0, row);
-    board[row][7] = Rook(color, 0, row);
+    board[row][0] = new Rook(color, 0, row);
+    board[row][1] = new Knight(color, 0, row);
+    board[row][2] = new Bishop(color, 0, row);
+    board[row][3] = new Queen(color, 0, row);
+    board[row][4] = new King(color, 0, row);
+    board[row][5] = new Bishop(color, 0, row);
+    board[row][6] = new Knight(color, 0, row);
+    board[row][7] = new Rook(color, 0, row);
 }
 void Board::fillPawnRow(Color color){
     int row = 1;
@@ -36,18 +36,26 @@ void Board::fillPawnRow(Color color){
     }
 
     for (int i = 0; i < 8; i++){
-        board[row][i] = Pawn(color, i, row);
-        std::cout << "Filling pawn at " << i << ", " << row << std::endl;
+        board[row][i] = new Pawn(color, i, row);
+        // std::cout << "Filling pawn at " << i << ", " << row << std::endl;
     }
 }
 
 void Board::printBoard(){
+    std::cout << "\n\n";
     for (int i = 0; i < 8; i++){
         for (int j = 0; j < 8; j++){
-            std::cout << board[i][j].getSymbol() << " ";
-            std::cout << "Printing piece at " << j << ", " << i << std::endl;
+            if (board[i][j] != nullptr){
+                std::cout << board[i][j]->getSymbol() << " ";
+
+            } else {
+                std::cout << ". ";
+
+            }
         }
+        std::cout << std::endl;
     }
+    std::cout << "\n\n";
 }
 
 bool Board::movePiece(Move move){
