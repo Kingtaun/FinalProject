@@ -19,6 +19,7 @@ class Piece {
         Piece(PieceType type, Color color, int x, int y);
 
         Color getColor();
+        PieceType getType();
 
         int getX();
         int getY();

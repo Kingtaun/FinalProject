@@ -26,7 +26,7 @@ class Board {
         void fillPawnRow(Color color);
         void printBoard();
 
-        bool movePiece(Move move);
+        void movePiece(Piece* piece, Move move);
         Piece* getPiece(int x, int y);
 
         bool isPathClear(Move move);

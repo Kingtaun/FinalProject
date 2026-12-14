@@ -11,10 +11,15 @@ class Game {
         bool isRunning;
 
     public:
-        Game();
+        Game(Board board);
 
         void run();
-        void processTurn();
+
+        bool processTurn(Piece* piece, Move move);
         void switchTurn();
+
+        Piece* getPieceFromInput();
+        Move getMoveFromInput(Piece* piece);
+
         bool isGameOver();
 };

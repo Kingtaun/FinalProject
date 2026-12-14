@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstdlib>
 #include "Board.h"
 
 Board::Board(){
@@ -21,13 +22,13 @@ void Board::fillBackRow(Color color){
     }
 
     board[row][0] = new Rook(color, 0, row);
-    board[row][1] = new Knight(color, 0, row);
-    board[row][2] = new Bishop(color, 0, row);
-    board[row][3] = new Queen(color, 0, row);
-    board[row][4] = new King(color, 0, row);
-    board[row][5] = new Bishop(color, 0, row);
-    board[row][6] = new Knight(color, 0, row);
-    board[row][7] = new Rook(color, 0, row);
+    board[row][1] = new Knight(color, 1, row);
+    board[row][2] = new Bishop(color, 2, row);
+    board[row][3] = new Queen(color, 3, row);
+    board[row][4] = new King(color, 4, row);
+    board[row][5] = new Bishop(color, 5, row);
+    board[row][6] = new Knight(color, 6, row);
+    board[row][7] = new Rook(color, 7, row);
 }
 void Board::fillPawnRow(Color color){
     int row = 1;
@@ -37,13 +38,16 @@ void Board::fillPawnRow(Color color){
 
     for (int i = 0; i < 8; i++){
         board[row][i] = new Pawn(color, i, row);
-        // std::cout << "Filling pawn at " << i << ", " << row << std::endl;
     }
 }
 
 void Board::printBoard(){
     std::cout << "\n\n";
+    std::cout << "    a b c d e f g h" << std::endl;
+    std::cout << "   ----------------" << std::endl;
     for (int i = 0; i < 8; i++){
+        std::cout << 8 - i << " ";
+        std::cout << "| ";
         for (int j = 0; j < 8; j++){
             if (board[i][j] != nullptr){
                 std::cout << board[i][j]->getSymbol() << " ";
@@ -58,23 +62,99 @@ void Board::printBoard(){
     std::cout << "\n\n";
 }
 
-bool Board::movePiece(Move move){
-    return false;
+void Board::movePiece(Piece* piece, Move move){
+    piece->setPosition(move.getToX(), move.getToY());
+    board[move.getToY()][move.getToX()] = piece;
+    board[move.getFromY()][move.getFromX()] = nullptr;
 }
-// Piece* Board::getPiece(int x, int y){
 
-// }
+Piece* Board::getPiece(int x, int y){
+    for (int i = 0; i < 8; i++){
+        for (int j = 0; j < 8; j++){
+            if (board[i][j] != nullptr && board[i][j]->getX() == x && board[i][j]->getY() == y){
+                return board[i][j];
+            }
+        }
+    }
+    return nullptr;
+}
 
 
 bool Board::isPathClear(Move move){
-    return false;
+    int fromX = move.getFromX();
+    int fromY = move.getFromY();
+
+    int toX = move.getToX();
+    int toY = move.getToY();
+
+    int deltaX = toX - fromX;
+    int deltaY = toY - fromY;
+
+    if ((deltaX == 0 && deltaY == 0) || (deltaX != 0 && deltaY != 0 && std::abs(deltaX) != std::abs(deltaY))){
+        return false;
+    }
+
+    int stepX;
+    int stepY;
+
+    if (deltaX > 0){
+        stepX = 1;
+
+    } else if (deltaX < 0){
+        stepX = -1;
+
+    } else {
+        stepX = 0;
+    }
+
+    if (deltaY > 0){
+        stepY = 1;
+
+    } else if (deltaY < 0){
+        stepY = -1;
+
+    } else {
+        stepY = 0;
+    }
+
+    int x = fromX + stepX;
+    int y = fromY + stepY;
+
+    while (!(x == toX && y == toY)) {
+        if (getPiece(x, y) != nullptr) {
+            return false;
+        }
+        x += stepX;
+        y += stepY;
+    }
+    return true;
 }
+
 bool Board::isInCheck(Color color){
+    for (int i = 0; i < 8; i++){
+        for (int j = 0; j < 8; j++){
+            if (board[i][j] != nullptr && board[i][j]->getType() == PieceType::KING && board[i][j]->getColor() == color){
+                // Check if the king is under attack
+                for (int k = 0; k < 8; k++){
+                    for (int l = 0; l < 8; l++){
+                        if (board[k][l] != nullptr && board[k][l]->getColor() != color){
+                            Move move(j, i, l, k);
+                            if (board[k][l]->isValidMove(move, *this)){
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
     return false;
 }
+
 bool Board::isCheckmate(Color color){
     return false;
 }
+
 bool Board::isStalemate(Color color){
     return false;
 }

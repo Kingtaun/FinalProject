@@ -11,6 +11,17 @@ char Rook::getSymbol() {
 }
 
 bool Rook::isValidMove(Move move, Board board) {
+    if (board.isPathClear(move)){
+        if (move.isCapture(board) != nullptr && move.isCapture(board)->getColor() != color){
+            if (move.getToX() == x || move.getToY() == y){
+                return true;
+            }
+        } else if (move.isCapture(board) == nullptr){
+            if (move.getToX() == x || move.getToY() == y){
+                return true;
+            }
+        }
+    }
     return false;
 }
 
