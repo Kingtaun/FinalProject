@@ -23,3 +23,11 @@ void Piece::setPosition(int x, int y){
     this->y = y;
     hasMoved = true;
 }
+
+bool Piece::getHasMoved(){
+    return hasMoved;
+}
+
+void Piece::setHasMoved(bool moved){
+    hasMoved = moved;
+}

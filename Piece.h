@@ -26,6 +26,7 @@ class Piece {
         void setPosition(int x, int y);
 
         bool getHasMoved();
+        void setHasMoved(bool moved);
 
         char virtual getSymbol() = 0;
         bool virtual isValidMove(Move move, Board board) = 0;

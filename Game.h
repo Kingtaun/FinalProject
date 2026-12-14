@@ -19,7 +19,7 @@ class Game {
         void switchTurn();
 
         Piece* getPieceFromInput();
-        Move getMoveFromInput(Piece* piece);
+        bool getMoveFromInput(Piece* piece, Move& move);
 
         bool isGameOver();
 };

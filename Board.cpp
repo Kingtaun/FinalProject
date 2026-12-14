@@ -68,6 +68,28 @@ void Board::movePiece(Piece* piece, Move move){
     board[move.getFromY()][move.getFromX()] = nullptr;
 }
 
+bool Board::isMoveLegal(Piece* piece, Move move){
+    int fromX = move.getFromX();
+    int fromY = move.getFromY();
+    int toX = move.getToX();
+    int toY = move.getToY();
+    bool hadMoved = piece->getHasMoved();
+    Piece* capturedPiece = board[toY][toX];
+
+    board[fromY][fromX] = nullptr;
+    board[toY][toX] = piece;
+    piece->setPosition(toX, toY);
+
+    bool isLegal = !isInCheck(piece->getColor());
+
+    piece->setPosition(fromX, fromY);
+    piece->setHasMoved(hadMoved);
+    board[toY][toX] = capturedPiece;
+    board[fromY][fromX] = piece;
+
+    return isLegal;
+}
+
 Piece* Board::getPiece(int x, int y){
     for (int i = 0; i < 8; i++){
         for (int j = 0; j < 8; j++){
@@ -138,7 +160,7 @@ bool Board::isInCheck(Color color){
                 for (int k = 0; k < 8; k++){
                     for (int l = 0; l < 8; l++){
                         if (board[k][l] != nullptr && board[k][l]->getColor() != color){
-                            Move move(j, i, l, k);
+                            Move move(l, k, j, i);
                             if (board[k][l]->isValidMove(move, *this)){
                                 return true;
                             }
@@ -152,6 +174,23 @@ bool Board::isInCheck(Color color){
 }
 
 bool Board::isCheckmate(Color color){
+    if (isInCheck(color)){
+        for (int i = 0; i < 8; i++){
+            for (int j = 0; j < 8; j++){
+                if (board[i][j] != nullptr && board[i][j]->getColor() == color){
+                    for (int k = 0; k < 8; k++){
+                        for (int l = 0; l < 8; l++){
+                            Move move(j, i, l, k);
+                            if (board[i][j]->isValidMove(move, *this) && isMoveLegal(board[i][j], move)){
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
     return false;
 }
 

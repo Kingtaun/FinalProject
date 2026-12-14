@@ -20,36 +20,60 @@ void Game::run(){
             if (selectedPiece == nullptr){
                 return;
             }
-            selectedMove = getMoveFromInput(selectedPiece);
-            if (!isRunning){
-                return;
+            if (!getMoveFromInput(selectedPiece, selectedMove)){
+                if (!isRunning){
+                    return;
+                }
+                continue;
             }
             if (!processTurn(selectedPiece, selectedMove)){
                 continue;
             }
+            switchTurn();
             if (board.isInCheck(currentTurn)){
+                if (board.isCheckmate(currentTurn)){
+                    cout << "Checkmate! ";
+                    if (currentTurn == Color::WHITE){
+                        cout << "Black wins!" << endl;
+                    } else {
+                        cout << "White wins!" << endl;
+                    }
+                    isRunning = false;
+                    return;
+                }
                 cout << "Check!" << endl;
             }
-            switchTurn();
-
         } else {
             cout << "Black's turn:" << endl;
             selectedPiece = getPieceFromInput();
             if (selectedPiece == nullptr){
                 return;
             }
-            selectedMove = getMoveFromInput(selectedPiece);
-            if (!isRunning){
-                return;
+            if (!getMoveFromInput(selectedPiece, selectedMove)){
+                if (!isRunning){
+                    return;
+                }
+                continue;
             }
             if (!processTurn(selectedPiece, selectedMove)){
                 continue;
             }
+            switchTurn();
             if (board.isInCheck(currentTurn)){
+                if (board.isCheckmate(currentTurn)){
+                    cout << "Checkmate! ";
+                    if (currentTurn == Color::WHITE){
+                        cout << "Black wins!" << endl;
+                    } else {
+                        cout << "White wins!" << endl;
+                    }
+                    isRunning = false;
+                    return;
+                }
                 cout << "Check!" << endl;
             }
-            switchTurn();
         }
+
         if (isGameOver()){
             isRunning = false;
         }
@@ -89,25 +113,28 @@ Piece* Game::getPieceFromInput(){
     return piece;
 }
 
-Move Game::getMoveFromInput(Piece* piece){
+bool Game::getMoveFromInput(Piece* piece, Move& move){
     string input;
     while (true){
-        cout << "Enter the coordinates of the square you want to move to (e.g., e4): ";
+        cout << "Enter the coordinates of the square you want to move to (e.g., e4), or 'cancel' to reselect: ";
         if (!(cin >> input)){
             isRunning = false;
-            return Move(0,0,0,0);
+            return false;
         }
 
-        if (input.length() != 2 ||
-            input[0] < 'a' || input[0] > 'h' ||
-            input[1] < '1' || input[1] > '8'){
+        if (input == "cancel"){
+            return false;
+        }
+
+        if (input.length() != 2 || input[0] < 'a' || input[0] > 'h' || input[1] < '1' || input[1] > '8'){
             cout << "Invalid input. Please enter a valid square (e.g., e4)." << endl;
             continue;
         }
 
         int x = input[0] - 'a';
         int y = 8 - (input[1] - '0');
-        return Move(piece->getX(), piece->getY(), x, y);
+        move = Move(piece->getX(), piece->getY(), x, y);
+        return true;
     }
 }
 
@@ -116,11 +143,15 @@ bool Game::processTurn(Piece* piece, Move move){
         cout << "Invalid move. Please try again." << endl;
         return false;
 
-    } else {
-        board.movePiece(piece, move);
-        cout << "Move executed." << endl;
-        return true;
     }
+    if (!board.isMoveLegal(piece, move)){
+        cout << "Move would put your king in check. Please try again." << endl;
+        return false;
+    }
+
+    board.movePiece(piece, move);
+    cout << "Move executed." << endl;
+    return true;
 }
 
 void Game::switchTurn(){

@@ -27,6 +27,7 @@ class Board {
         void printBoard();
 
         void movePiece(Piece* piece, Move move);
+        bool isMoveLegal(Piece* piece, Move move);
         Piece* getPiece(int x, int y);
 
         bool isPathClear(Move move);
