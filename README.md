@@ -74,7 +74,11 @@ class Board {
     -map : Piece*[8][8]
     -moveHistory : vector~Move~
     +setupInitialPosition() void
-    +movePiece(move) bool
+    +movePiece(piece, move) void
+    +makeMove(move) MoveUndo
+    +undoMove(move, undo) void
+    +isMoveLegal(piece, move) bool
+    +getLegalMoves(color) vector~Move~
     +getPiece(x, y) Piece*
     +isPathClear(move) bool
     +isInCheck(color) bool
@@ -82,8 +86,15 @@ class Board {
     +isStalemate(color) bool
 }
 
+class AI {
+    -color : Color
+    -searchDepth : int
+    +getBestMove(board, bestMove) bool
+}
+
 class Game {
     -board : Board
+    -ai : AI
     -currentTurn : Color
     -isRunning : bool
     +run() void
@@ -100,6 +111,8 @@ Piece <|-- Queen
 Piece <|-- King
 
 Game *-- Board
+Game *-- AI
+AI ..> Board
 Board "1" *-- "0..32" Piece
 Board "1" *-- "0..*" Move
 

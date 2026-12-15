@@ -3,49 +3,44 @@
 
 using namespace std;
 
-Game::Game(Board board){
-    this->board = board;
-    this->currentTurn = Color::WHITE;
-    this->isRunning = true;
-}
+Game::Game(Board board) : board(board), currentTurn(Color::WHITE), isRunning(true), ai(Color::BLACK, 3) {}
 
 void Game::run(){
     while (isRunning){
-        Piece* selectedPiece = nullptr;
-        Move selectedMove = Move(0,0,0,0);
         board.printBoard();
-        if (currentTurn == Color::WHITE){
-            cout << "White's turn:" << endl;
-            selectedPiece = getPieceFromInput();
-            if (selectedPiece == nullptr){
+        if (isGameOver()){
+            isRunning = false;
+            if (board.isInCheck(currentTurn)){
+                cout << "Checkmate! " << (currentTurn == Color::WHITE ? "Black wins!" : "White wins!") << endl;
+            } else {
+                cout << "Stalemate! The game is a draw." << endl;
+            }
+            return;
+        }
+
+        if (board.isInCheck(currentTurn)){
+            cout << "Check!" << endl;
+        }
+
+        Move selectedMove(0, 0, 0, 0);
+        if (currentTurn == ai.getColor()){
+            cout << "Black (AI)'s turn:" << endl;
+            if (!ai.getBestMove(board, selectedMove)){
+                cout << "AI has no legal moves." << endl;
+                isRunning = false;
                 return;
             }
-            if (!getMoveFromInput(selectedPiece, selectedMove)){
-                if (!isRunning){
-                    return;
-                }
-                continue;
-            }
+
+            Piece* selectedPiece = board.getPiece(selectedMove.getFromX(), selectedMove.getFromY());
+            cout << "AI plays " << static_cast<char>('a' + selectedMove.getFromX()) << 8 - selectedMove.getFromY() << " to " << static_cast<char>('a' + selectedMove.getToX()) << 8 - selectedMove.getToY() << "." << endl;
             if (!processTurn(selectedPiece, selectedMove)){
-                continue;
-            }
-            switchTurn();
-            if (board.isInCheck(currentTurn)){
-                if (board.isCheckmate(currentTurn)){
-                    cout << "Checkmate! ";
-                    if (currentTurn == Color::WHITE){
-                        cout << "Black wins!" << endl;
-                    } else {
-                        cout << "White wins!" << endl;
-                    }
-                    isRunning = false;
-                    return;
-                }
-                cout << "Check!" << endl;
+                cout << "AI generated an invalid move; stopping the game." << endl;
+                isRunning = false;
+                return;
             }
         } else {
-            cout << "Black's turn:" << endl;
-            selectedPiece = getPieceFromInput();
+            cout << "White's turn:" << endl;
+            Piece* selectedPiece = getPieceFromInput();
             if (selectedPiece == nullptr){
                 return;
             }
@@ -57,26 +52,10 @@ void Game::run(){
             }
             if (!processTurn(selectedPiece, selectedMove)){
                 continue;
-            }
-            switchTurn();
-            if (board.isInCheck(currentTurn)){
-                if (board.isCheckmate(currentTurn)){
-                    cout << "Checkmate! ";
-                    if (currentTurn == Color::WHITE){
-                        cout << "Black wins!" << endl;
-                    } else {
-                        cout << "White wins!" << endl;
-                    }
-                    isRunning = false;
-                    return;
-                }
-                cout << "Check!" << endl;
             }
         }
 
-        if (isGameOver()){
-            isRunning = false;
-        }
+        switchTurn();
     }
 }
 
@@ -139,7 +118,7 @@ bool Game::getMoveFromInput(Piece* piece, Move& move){
 }
 
 bool Game::processTurn(Piece* piece, Move move){
-    if (!piece->isValidMove(move, board)){
+    if (piece == nullptr || !piece->isValidMove(move, board)){
         cout << "Invalid move. Please try again." << endl;
         return false;
 
@@ -163,5 +142,5 @@ void Game::switchTurn(){
 }
 
 bool Game::isGameOver(){
-    return false;
+    return board.isCheckmate(currentTurn) || board.isStalemate(currentTurn);
 }

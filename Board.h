@@ -19,6 +19,12 @@ class Board {
         std::vector<Move> moveHistory;
 
     public:
+        struct MoveUndo {
+            Piece* movedPiece;
+            Piece* capturedPiece;
+            bool movedPieceHadMoved;
+        };
+
         Board();
 
         void setupInitialPosition();
@@ -27,7 +33,10 @@ class Board {
         void printBoard();
 
         void movePiece(Piece* piece, Move move);
+        MoveUndo makeMove(Move move);
+        void undoMove(Move move, const MoveUndo& undo);
         bool isMoveLegal(Piece* piece, Move move);
+        std::vector<Move> getLegalMoves(Color color);
         Piece* getPiece(int x, int y);
 
         bool isPathClear(Move move);

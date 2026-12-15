@@ -1,5 +1,6 @@
 #include <iostream>
 #include <cstdlib>
+#include <stdexcept>
 #include "Board.h"
 
 Board::Board(){
@@ -68,11 +69,55 @@ void Board::movePiece(Piece* piece, Move move){
     board[move.getFromY()][move.getFromX()] = nullptr;
 }
 
+Board::MoveUndo Board::makeMove(Move move){
+    int fromX = move.getFromX();
+    int fromY = move.getFromY();
+    int toX = move.getToX();
+    int toY = move.getToY();
+
+    if (fromX < 0 || fromX >= 8 || fromY < 0 || fromY >= 8 ||
+        toX < 0 || toX >= 8 || toY < 0 || toY >= 8){
+        throw std::invalid_argument("Move coordinates are outside the board.");
+    }
+
+    Piece* piece = board[fromY][fromX];
+    Piece* capturedPiece = board[toY][toX];
+    if (piece == nullptr || (capturedPiece != nullptr && capturedPiece->getColor() == piece->getColor())){
+        throw std::invalid_argument("Move does not describe a legal capture or move.");
+    }
+
+    MoveUndo undo = {piece, capturedPiece, piece->getHasMoved()};
+    board[fromY][fromX] = nullptr;
+    board[toY][toX] = piece;
+    piece->setPosition(toX, toY);
+    return undo;
+}
+
+void Board::undoMove(Move move, const MoveUndo& undo){
+    int fromX = move.getFromX();
+    int fromY = move.getFromY();
+    int toX = move.getToX();
+    int toY = move.getToY();
+
+    board[fromY][fromX] = undo.movedPiece;
+    board[toY][toX] = undo.capturedPiece;
+    undo.movedPiece->setPosition(fromX, fromY);
+    undo.movedPiece->setHasMoved(undo.movedPieceHadMoved);
+}
+
 bool Board::isMoveLegal(Piece* piece, Move move){
     int fromX = move.getFromX();
     int fromY = move.getFromY();
     int toX = move.getToX();
     int toY = move.getToY();
+
+    if (piece == nullptr || fromX < 0 || fromX >= 8 || fromY < 0 || fromY >= 8 ||
+        toX < 0 || toX >= 8 || toY < 0 || toY >= 8 ||
+        board[fromY][fromX] != piece ||
+        (board[toY][toX] != nullptr && board[toY][toX]->getColor() == piece->getColor())){
+        return false;
+    }
+
     bool hadMoved = piece->getHasMoved();
     Piece* capturedPiece = board[toY][toX];
 
@@ -88,6 +133,30 @@ bool Board::isMoveLegal(Piece* piece, Move move){
     board[fromY][fromX] = piece;
 
     return isLegal;
+}
+
+std::vector<Move> Board::getLegalMoves(Color color){
+    std::vector<Move> legalMoves;
+
+    for (int fromY = 0; fromY < 8; fromY++){
+        for (int fromX = 0; fromX < 8; fromX++){
+            Piece* piece = board[fromY][fromX];
+            if (piece == nullptr || piece->getColor() != color){
+                continue;
+            }
+
+            for (int toY = 0; toY < 8; toY++){
+                for (int toX = 0; toX < 8; toX++){
+                    Move move(fromX, fromY, toX, toY);
+                    if (piece->isValidMove(move, *this) && isMoveLegal(piece, move)){
+                        legalMoves.push_back(move);
+                    }
+                }
+            }
+        }
+    }
+
+    return legalMoves;
 }
 
 Piece* Board::getPiece(int x, int y){
@@ -174,26 +243,9 @@ bool Board::isInCheck(Color color){
 }
 
 bool Board::isCheckmate(Color color){
-    if (isInCheck(color)){
-        for (int i = 0; i < 8; i++){
-            for (int j = 0; j < 8; j++){
-                if (board[i][j] != nullptr && board[i][j]->getColor() == color){
-                    for (int k = 0; k < 8; k++){
-                        for (int l = 0; l < 8; l++){
-                            Move move(j, i, l, k);
-                            if (board[i][j]->isValidMove(move, *this) && isMoveLegal(board[i][j], move)){
-                                return false;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return true;
-    }
-    return false;
+    return isInCheck(color) && getLegalMoves(color).empty();
 }
 
 bool Board::isStalemate(Color color){
-    return false;
+    return !isInCheck(color) && getLegalMoves(color).empty();
 }

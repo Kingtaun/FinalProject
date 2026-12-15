@@ -1,3 +1,4 @@
+#include "AI.h"
 #include "Board.h"
 #include "Piece.h"
 #include "Types.h"
@@ -9,6 +10,7 @@ class Game {
         Board board;
         Color currentTurn;
         bool isRunning;
+        AI ai;
 
     public:
         Game(Board board);
