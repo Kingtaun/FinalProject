@@ -13,6 +13,7 @@ class Move {
         int toX;
         int toY;
 
+        bool promotion;
         PieceType promotionType;
         Piece* capturedPiece = nullptr;
 

@@ -3,6 +3,39 @@
 #include <stdexcept>
 #include "Board.h"
 
+namespace {
+    bool isPromotionMove(Piece* piece, int toY){
+        if (piece == nullptr || piece->getType() != PieceType::PAWN){
+            return false;
+        }
+
+        if (piece->getColor() == Color::WHITE && toY == 0){
+            return true;
+        }
+        if (piece->getColor() == Color::BLACK && toY == 7){
+            return true;
+        }
+        return false;
+    }
+
+    Piece* createPromotedPiece(PieceType type, Color color, int x, int y){
+        if (type == PieceType::QUEEN){
+            return new Queen(color, x, y);
+        }
+        if (type == PieceType::ROOK){
+            return new Rook(color, x, y);
+        }
+        if (type == PieceType::BISHOP){
+            return new Bishop(color, x, y);
+        }
+        if (type == PieceType::KNIGHT){
+            return new Knight(color, x, y);
+        }
+
+        throw std::invalid_argument("A pawn can only promote to a queen, rook, bishop, or knight.");
+    }
+}
+
 Board::Board(){
     setupInitialPosition();
 }
@@ -64,6 +97,19 @@ void Board::printBoard(){
 }
 
 void Board::movePiece(Piece* piece, Move move){
+    bool needsPromotion = isPromotionMove(piece, move.getToY());
+    if (needsPromotion != move.isPromotion()){
+        throw std::invalid_argument("A pawn reaching the final rank must promote, and only pawns can promote.");
+    }
+
+    if (needsPromotion){
+        Piece* promotedPiece = createPromotedPiece(move.getPromotionType(), piece->getColor(), move.getToX(), move.getToY());
+        piece->setPosition(move.getToX(), move.getToY());
+        board[move.getToY()][move.getToX()] = promotedPiece;
+        board[move.getFromY()][move.getFromX()] = nullptr;
+        return;
+    }
+
     piece->setPosition(move.getToX(), move.getToY());
     board[move.getToY()][move.getToX()] = piece;
     board[move.getFromY()][move.getFromX()] = nullptr;
@@ -86,10 +132,24 @@ Board::MoveUndo Board::makeMove(Move move){
         throw std::invalid_argument("Move does not describe a legal capture or move.");
     }
 
-    MoveUndo undo = {piece, capturedPiece, piece->getHasMoved()};
+    bool needsPromotion = isPromotionMove(piece, toY);
+    if (needsPromotion != move.isPromotion()){
+        throw std::invalid_argument("Pawn reached the final rank but no promotion was specified.");
+    }
+
+    Piece* promotedPiece = nullptr;
+    if (needsPromotion){
+        promotedPiece = createPromotedPiece(move.getPromotionType(), piece->getColor(), toX, toY);
+    }
+
+    MoveUndo undo = {piece, capturedPiece, piece->getHasMoved(), promotedPiece};
     board[fromY][fromX] = nullptr;
-    board[toY][toX] = piece;
     piece->setPosition(toX, toY);
+    if (promotedPiece != nullptr){
+        board[toY][toX] = promotedPiece;
+    } else {
+        board[toY][toX] = piece;
+    }
     return undo;
 }
 
@@ -98,6 +158,10 @@ void Board::undoMove(Move move, const MoveUndo& undo){
     int fromY = move.getFromY();
     int toX = move.getToX();
     int toY = move.getToY();
+
+    if (undo.promotedPiece != nullptr){
+        delete undo.promotedPiece;
+    }
 
     board[fromY][fromX] = undo.movedPiece;
     board[toY][toX] = undo.capturedPiece;
@@ -111,10 +175,7 @@ bool Board::isMoveLegal(Piece* piece, Move move){
     int toX = move.getToX();
     int toY = move.getToY();
 
-    if (piece == nullptr || fromX < 0 || fromX >= 8 || fromY < 0 || fromY >= 8 ||
-        toX < 0 || toX >= 8 || toY < 0 || toY >= 8 ||
-        board[fromY][fromX] != piece ||
-        (board[toY][toX] != nullptr && board[toY][toX]->getColor() == piece->getColor())){
+    if (piece == nullptr || fromX < 0 || fromX >= 8 || fromY < 0 || fromY >= 8 || toX < 0 || toX >= 8 || toY < 0 || toY >= 8 || board[fromY][fromX] != piece || (board[toY][toX] != nullptr && board[toY][toX]->getColor() == piece->getColor())){
         return false;
     }
 
@@ -149,7 +210,25 @@ std::vector<Move> Board::getLegalMoves(Color color){
                 for (int toX = 0; toX < 8; toX++){
                     Move move(fromX, fromY, toX, toY);
                     if (piece->isValidMove(move, *this) && isMoveLegal(piece, move)){
-                        legalMoves.push_back(move);
+                        if (isPromotionMove(piece, toY)){
+                            Move queenPromotion(fromX, fromY, toX, toY);
+                            queenPromotion.setPromotion(PieceType::QUEEN);
+                            legalMoves.push_back(queenPromotion);
+
+                            Move rookPromotion(fromX, fromY, toX, toY);
+                            rookPromotion.setPromotion(PieceType::ROOK);
+                            legalMoves.push_back(rookPromotion);
+
+                            Move bishopPromotion(fromX, fromY, toX, toY);
+                            bishopPromotion.setPromotion(PieceType::BISHOP);
+                            legalMoves.push_back(bishopPromotion);
+
+                            Move knightPromotion(fromX, fromY, toX, toY);
+                            knightPromotion.setPromotion(PieceType::KNIGHT);
+                            legalMoves.push_back(knightPromotion);
+                        } else {
+                            legalMoves.push_back(move);
+                        }
                     }
                 }
             }

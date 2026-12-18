@@ -23,6 +23,7 @@ class Board {
             Piece* movedPiece;
             Piece* capturedPiece;
             bool movedPieceHadMoved;
+            Piece* promotedPiece;
         };
 
         Board();

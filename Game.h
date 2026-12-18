@@ -10,10 +10,11 @@ class Game {
         Board board;
         Color currentTurn;
         bool isRunning;
+        bool playAgainstAI;
         AI ai;
 
     public:
-        Game(Board board);
+        Game(Board board, bool playAgainstAI);
 
         void run();
 
